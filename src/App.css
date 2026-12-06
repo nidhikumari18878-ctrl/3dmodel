@@ -1,0 +1,107 @@
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: #080b16;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+
+.app {
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar {
+  height: 70px;
+  padding: 0 30px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #252a3a;
+}
+
+.topbar h1 {
+  font-size: 21px;
+}
+
+.status {
+  color: #4ade80;
+  font-size: 12px;
+}
+
+.scene-container {
+  height: 60vh;
+  min-height: 350px;
+}
+
+.controls {
+  padding: 25px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 50px;
+  flex-wrap: wrap;
+  border-top: 1px solid #252a3a;
+}
+
+.control-group h3 {
+  font-size: 13px;
+  margin-bottom: 12px;
+  color: #aab2c5;
+}
+
+.shape-buttons {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+button {
+  padding: 10px 14px;
+  background: #171d30;
+  color: white;
+  border: 1px solid #303950;
+  border-radius: 7px;
+  cursor: pointer;
+  text-transform: capitalize;
+}
+
+button:hover,
+button.active {
+  background: #7045d8;
+  border-color: #9b7aff;
+}
+
+input[type="color"] {
+  width: 55px;
+  height: 35px;
+  cursor: pointer;
+}
+
+input[type="range"] {
+  width: 130px;
+  cursor: pointer;
+}
+
+footer {
+  padding: 14px;
+  text-align: center;
+  color: #9299ad;
+  font-size: 13px;
+}
+.effect-buttons {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.effect-buttons button {
+  font-size: 12px;
+}

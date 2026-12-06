@@ -1,0 +1,196 @@
+
+
+import * as THREE from "three";
+import { useRef, useMemo } from "react";
+import { useFrame } from "@react-three/fiber";
+
+function createGeometry(type) {
+  switch (type) {
+    case "cube":
+      return new THREE.BoxGeometry(1.7, 1.7, 1.7, 32, 32, 32);
+
+    case "torus":
+      return new THREE.TorusGeometry(0.8, 0.3, 32, 64);
+
+    case "icosahedron":
+      return new THREE.IcosahedronGeometry(1, 4);
+
+    case "octahedron":
+      return new THREE.OctahedronGeometry(1.2, 4);
+
+    case "sphere":
+    default:
+      return new THREE.SphereGeometry(1, 64, 64);
+  }
+}
+
+export default function Shape({
+  type = "sphere",
+  color = "#8b5cf6",
+  speed = 0.5,
+  wireframe = false,
+  glow = false,
+  pulse = false,
+  organic = false,
+
+  // New Morphing Engine settings
+  morphing = false,
+  morphIntensity = 50,
+  morphSpeed = 1,
+}) {
+  const meshRef = useRef();
+
+  // Selected shape ki geometry
+  const geometry = useMemo(() => {
+    return createGeometry(type);
+  }, [type]);
+
+  // Original vertex positions save karna
+  const basePositions = useMemo(() => {
+    return geometry.attributes.position.array.slice();
+  }, [geometry]);
+
+  useFrame((state, delta) => {
+    if (!meshRef.current) return;
+
+    const time = state.clock.elapsedTime;
+    const mesh = meshRef.current;
+
+    // Rotation
+    mesh.rotation.x += delta * speed;
+    mesh.rotation.y += delta * speed * 1.4;
+
+    const positions = geometry.attributes.position;
+
+    // Morphing intensity ko 0-1 range mein convert karna
+    const intensity = morphIntensity / 100;
+
+    for (let i = 0; i < positions.count; i++) {
+      const x = basePositions[i * 3];
+      const y = basePositions[i * 3 + 1];
+      const z = basePositions[i * 3 + 2];
+
+      const length = Math.sqrt(x * x + y * y + z * z) || 1;
+
+      // Original position ki direction
+      const dx = x / length;
+      const dy = y / length;
+      const dz = z / length;
+
+      let newX = x;
+      let newY = y;
+      let newZ = z;
+
+      // --------------------------------
+      // OLD FEATURE: ORGANIC
+      // --------------------------------
+
+      if (organic) {
+        const wave =
+          Math.sin(x * 4 + time * 2) *
+          Math.cos(y * 4 + time * 2) *
+          0.08;
+
+        newX += x * wave;
+        newY += y * wave;
+        newZ += z * wave;
+      }
+
+      // --------------------------------
+      // NEW FEATURE: MORPHING ENGINE
+      // --------------------------------
+
+      if (morphing) {
+        let wave = 0;
+
+        if (type === "sphere") {
+          wave =
+            Math.sin(dx * 5 + time * morphSpeed * 1.5) *
+            Math.cos(dy * 4 - time * morphSpeed) *
+            Math.sin(dz * 5 + time * morphSpeed);
+        }
+
+        else if (type === "cube") {
+          wave =
+            Math.sin(x * 3 + time * morphSpeed) *
+            Math.cos(y * 3 - time * morphSpeed) *
+            Math.sin(z * 3 + time * morphSpeed);
+        }
+
+        else if (type === "torus") {
+          wave =
+            Math.sin(x * 5 + time * morphSpeed * 1.5) *
+            Math.cos(z * 7 - time * morphSpeed);
+        }
+
+        else if (type === "icosahedron") {
+          wave =
+            Math.sin(dx * 8 + time * morphSpeed) *
+            Math.cos(dy * 8 + time * morphSpeed * 0.8);
+        }
+
+        else if (type === "octahedron") {
+          wave =
+            Math.cos(dx * 6 - time * morphSpeed) *
+            Math.sin(dz * 7 + time * morphSpeed);
+        }
+
+        // Torus ke liye tube ki outward direction
+        let mx = dx;
+        let my = dy;
+        let mz = dz;
+
+        if (type === "torus") {
+          const ringRadius = Math.sqrt(x * x + y * y) || 1;
+          const centerX = (x / ringRadius) * 0.8;
+          const centerY = (y / ringRadius) * 0.8;
+
+          const nx = x - centerX;
+          const ny = y - centerY;
+          const nz = z;
+
+          const normalLength =
+            Math.sqrt(nx * nx + ny * ny + nz * nz) || 1;
+
+          mx = nx / normalLength;
+          my = ny / normalLength;
+          mz = nz / normalLength;
+        }
+
+        const displacement = wave * 0.18 * intensity;
+
+        newX += mx * displacement;
+        newY += my * displacement;
+        newZ += mz * displacement;
+      }
+
+      // Final vertex position
+      positions.setXYZ(i, newX, newY, newZ);
+    }
+
+    // Geometry update
+    positions.needsUpdate = true;
+    geometry.computeVertexNormals();
+
+    // Pulse effect
+    if (pulse) {
+      const scale = 1 + Math.sin(time * 3) * 0.08;
+      mesh.scale.setScalar(scale);
+    } else {
+      mesh.scale.setScalar(1);
+    }
+  });
+
+  return (
+    <mesh ref={meshRef} geometry={geometry}>
+      <meshStandardMaterial
+        color={color}
+        roughness={0.25}
+        metalness={0.5}
+        wireframe={wireframe}
+        emissive={glow ? color : "#000000"}
+        emissiveIntensity={glow ? 1.5 : 0}
+      />
+    </mesh>
+  );
+}
