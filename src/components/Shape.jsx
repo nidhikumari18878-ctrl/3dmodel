@@ -1,8 +1,7 @@
-
-
 import * as THREE from "three";
 import { useRef, useMemo } from "react";
 import { useFrame } from "@react-three/fiber";
+import ObjShape from "./ObjShape";
 
 function createGeometry(type) {
   switch (type) {
@@ -180,6 +179,22 @@ export default function Shape({
       mesh.scale.setScalar(1);
     }
   });
+
+  // --------------------------------
+  // CUSTOM OBJ SHAPE
+  // --------------------------------
+  if (type === "obj") {
+    return (
+      <ObjShape
+        url="/7.obj"
+        color={color}
+        speed={speed}
+        wireframe={wireframe}
+        glow={glow}
+        pulse={pulse}
+      />
+    );
+  }
 
   return (
     <mesh ref={meshRef} geometry={geometry}>

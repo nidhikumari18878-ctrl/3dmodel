@@ -10,6 +10,7 @@ const shapes = [
   "torus",
   "icosahedron",
   "octahedron",
+  "obj",
 ];
 
 const colors = [
