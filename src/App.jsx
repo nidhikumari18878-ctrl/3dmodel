@@ -38,6 +38,7 @@ function App() {
   const [morphing, setMorphing] = useState(false);
   const [morphIntensity, setMorphIntensity] = useState(50);
   const [morphSpeed, setMorphSpeed] = useState(1);
+  const [label, setLabel] = useState("Miss_Dubey_love_you");
 
   // Automatic color changing
   useEffect(() => {
@@ -71,11 +72,21 @@ function App() {
           morphing={morphing}
           morphIntensity={morphIntensity}
           morphSpeed={morphSpeed}
+          label={label}
         />
       </section>
 
       <section className="controls">
+      <div className="control-group">
+        <h3>Shape Text</h3>
 
+       <input
+          type="text"
+          value={label}
+          onChange={(e) => setLabel(e.target.value)}
+          placeholder="Write on shape..."
+        />
+      </div>
         <div className="control-group">
           <h3>Choose Shape</h3>
 

@@ -105,3 +105,16 @@ footer {
 .effect-buttons button {
   font-size: 12px;
 }
+input[type="text"] {
+  width: 180px;
+  padding: 10px;
+  background: #171d30;
+  color: white;
+  border: 1px solid #303950;
+  border-radius: 7px;
+  outline: none;
+}
+
+input[type="text"]:focus {
+  border-color: #9b7aff;
+}

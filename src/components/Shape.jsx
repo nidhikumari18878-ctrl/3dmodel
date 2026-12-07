@@ -1,7 +1,9 @@
 import * as THREE from "three";
-import { useRef, useMemo } from "react";
+import { Decal  } from "@react-three/drei";
+import { useRef, useMemo,useEffect } from "react";
 import { useFrame } from "@react-three/fiber";
 import ObjShape from "./ObjShape";
+
 
 function createGeometry(type) {
   switch (type) {
@@ -36,6 +38,8 @@ export default function Shape({
   morphing = false,
   morphIntensity = 50,
   morphSpeed = 1,
+  label = "Miss_Dubey..love you",
+
 }) {
   const meshRef = useRef();
 
@@ -48,6 +52,52 @@ export default function Shape({
   const basePositions = useMemo(() => {
     return geometry.attributes.position.array.slice();
   }, [geometry]);
+  // Text ko transparent image texture mein convert karna
+  const textTexture = useMemo(() => {
+    const canvas = document.createElement("canvas");
+
+    canvas.width = 1024;
+    canvas.height = 512;
+
+    const context = canvas.getContext("2d");
+
+    context.clearRect(0, 0, 1024, 512);
+
+    context.font = "bold 100px Arial";
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+
+    // Text ko canvas mein fit karna
+    let fontSize = 100;
+
+    while (
+      context.measureText(label).width > 850 &&
+      fontSize > 20
+    ) {
+      fontSize -= 5;
+      context.font = `bold ${fontSize}px Arial`;
+    }
+
+    context.lineWidth = 8;
+    context.strokeStyle = "black";
+    context.fillStyle = "white";
+
+    context.strokeText(label, 512, 256);
+    context.fillText(label, 512, 256);
+
+    const texture = new THREE.CanvasTexture(canvas);
+
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.needsUpdate = true;
+
+    return texture;
+  }, [label]);
+   // Purani texture ko clean karna
+  useEffect(() => {
+    return () => {
+      textTexture.dispose();
+    };
+  }, [textTexture]);
 
   useFrame((state, delta) => {
     if (!meshRef.current) return;
@@ -179,6 +229,23 @@ export default function Shape({
       mesh.scale.setScalar(1);
     }
   });
+   // Har shape ke liye decal placement
+  const decalPosition = {
+    sphere: [0, 0, 0.98],
+    cube: [0, 0, 0.86],
+    torus: [0, 0, 1.08],
+    icosahedron: [0, 0, 0.95],
+    octahedron: [0, 0, 1.14],
+  };
+
+ const decalScale = {
+  sphere: [2.2, 1.6, 0.5],
+  cube: [2.5, 1.8, 0.5],
+  torus: [1.9, 1.5, 0.5],
+  icosahedron: [3.1, 1.6, 0.5],
+  octahedron: [2.1, 1.6, 0.5],
+};
+
 
   // --------------------------------
   // CUSTOM OBJ SHAPE
@@ -197,6 +264,7 @@ export default function Shape({
   }
 
   return (
+    
     <mesh ref={meshRef} geometry={geometry}>
       <meshStandardMaterial
         color={color}
@@ -206,6 +274,18 @@ export default function Shape({
         emissive={glow ? color : "#000000"}
         emissiveIntensity={glow ? 1.5 : 0}
       />
+      {/* Surface par chipka hua text */}
+      {label.trim() !== "" && (
+        <Decal
+          position={decalPosition[type] || decalPosition.sphere}
+          rotation={[0, 0, 0]}
+          scale={decalScale[type] || decalScale.sphere}
+          map={textTexture}
+          transparent
+          polygonOffset
+          polygonOffsetFactor={-1}
+        />
+      )}
     </mesh>
   );
 }

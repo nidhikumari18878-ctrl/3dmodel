@@ -19,6 +19,7 @@ export default function Scene({
    morphing,
   morphIntensity,
   morphSpeed,
+  label,
 }) {
   return (
     <Canvas
@@ -41,6 +42,7 @@ export default function Scene({
         morphing={morphing}
         morphIntensity={morphIntensity}
         morphSpeed={morphSpeed}
+        label={label}
       />
 
       <Grid
